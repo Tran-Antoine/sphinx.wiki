@@ -11,10 +11,84 @@ In a nutshell, the API contains four main systems:
 * The Parsing system, allowing questions to be easily loaded from TOML files
 
 ***
+### Initializing our game object
+
+Quiz already provides us with a default implementation of the game system, which we're going to use for this tutorial. Please check the `advanced` section of the wiki for guidelines concerning implementing your own game system.
+
+The key interface for this part is `QuizGame`. It contains all the required methods that need to be implemented for the game logic. The default implementation of this interface is `SimpleGame`. Let's see how to construct a game from it.
+
+```java
+class Main {
+
+    public static void main(String... args) {
+        Question question = new MockQuestion();
+        Queue<GameRound> rounds = new LinkedList<>(Collections.singletonList(
+                new RaceRound(question)
+        ));
+
+        Collection<Player<?>> players = Collections.singletonList(new MockPlayer("Me"));
+
+        QuizGame game = new SimpleGame<>(rounds, players);
+    }
+}
+```
+
+You'll notice that two "mock" classes have been used here. This is because, for the sake of simplicity, we want to have the simplest implementations possible to keep the code short. Here are possible implementations of those "mock" classes:
+
+```java
+public class MockQuestion implements Question {
+
+    @Override
+    public Optional<Double> evaluateAnswer(Answer answer) {
+        String text = answer.getAnswerText();
+        double result;
+        switch (text) {
+            case "correct": result = 1; break;
+            case "pretty-correct": result = 0.66; break;
+            case "kinda-correct": result = 0.33; break;
+            default: result = 0;
+        }
+        return Optional.of(result);
+    }
+
+    @Override
+    public Set<QuestionTag> getTags() {
+        return null;
+    }
+
+    @Override
+    public void registerTag(QuestionTag tag) {
+    }
+
+    @Override
+    public void unregisterTag(QuestionTag tag) {
+    }
+
+    @Override
+    public QuestionDifficulty getDifficulty() {
+        return null;
+    }
+
+    @Override
+    public String getRawQuestion() {
+        return "How do you spell the word 'correct' ?";
+    }
+
+    @Override
+    public String getDisplayableCorrectAnswer() {
+        return "correct";
+    }
+
+    @Override
+    public UUID getId() {
+        return null;
+    }
+}
+```
 
 ### Implementing a simple shell server
 
-To keep this tutorial as simple as possible, we will provided a super basic implementation of the server system that displays everything happening
+To keep this tutorial as simple as possible, we will provide a super basic implementation of the server system that displays everything happening
 through `System.out.println()`. A single interface encapsulates all we need for this part: `GameServer`. Here is the basic implementation:
 
 ```java
