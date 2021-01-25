@@ -1,0 +1,93 @@
+## Quiz
+The Quiz API is designed to be a flexible and user-friendly tool that may be useful for any project that contains quizzes of any kind. This first tutorial will cover the basics of the library by presenting the smallest code required to set up a quiz game.
+
+***
+
+In a nutshell, the API contains four main systems:
+
+* The Game system, encapsulating all the logic handling the process of the game
+* The Server system, playing the role of a listener that reacts to all the different game events
+* The Evaluation system, determining how accurate players' guesses are based on different implementations
+* The Parsing system, allowing questions to be easily loaded from TOML files
+
+***
+
+### Implementing a simple shell server
+
+To keep this tutorial as simple as possible, we will provided a super basic implementation of the server system that displays everything happening
+through `System.out.println()`. A single interface encapsulates all we need for this part: `GameServer`. Here is the basic implementation:
+
+```java
+public class HelloServer implements GameServer<QuizGame> {
+
+    private boolean gameOver = false;
+
+    @Override
+    public void onRoundEnded(GameRoundReport report, QuizGame game) {
+        System.out.println("Round ended. Results:");
+        System.out.println(report.orderedStandings());
+        System.out.println();
+        
+        game.nextRound();
+    }
+
+    @Override
+    public void onGameOver(List<? extends Player<?>> standings, QuizGame game) {
+        System.out.println("All rounds have been played. Game successfully stopped");
+        gameOver = true;
+    }
+
+    @Override
+    public void onPlayerGuessed(PlayerGuessContext context) {
+        System.out.println("Player with ID " + context.getPlayer().getId() + " sent a guess");
+        double pointsAwarded = context.getCorrectness();
+        System.out.println("Score Accuracy: " + pointsAwarded);
+        System.out.println("Player might try again: " + context.isEligible());
+        System.out.println();
+    }
+
+    @Override
+    public void onNonEligiblePlayerGuessed(Player<?> player) {
+        System.out.println("Input refused. Player with ID " + player.getId() + " may not send a guess");
+    }
+
+    @Override
+    public void onPlayerGaveUp(Player<?> player) {
+        System.out.println("Player with ID " + player.getId() + " gave up on the round");
+    }
+
+    @Override
+    public void onPlayerScoreUpdated(Player<?> player) {
+        System.out.println("Score update for player with ID " + player.getId() +": " + player.getScore().getPoints());
+    }
+
+    @Override
+    public void onQuestionReleased(Question question) {
+        System.out.println(question.getRawQuestion());
+    }
+
+    public boolean isGameOver() {
+        return gameOver;
+    }
+}
+```
+
+Let's look at this code step by step. 
+
+First, you'll notice that `GameServer` is a generic class. You may specify any implementation of `QuizGame` you like, but
+in our case we don't need anything more precise than `QuizGame`.
+
+The only field of this implementation is a boolean that let us see from the outside whether the game is over or not. This will be useful later. Now one thing you
+need to be very careful about: servers must **not** contain any logic that's related to the game, but exclusively behaviors corresponding to actions that must be processed when a certain event happens in the game. All the logic must be handled by the game system.
+
+We've talked several times already about **events**, but we haven't really defined them. Here is the exhaustive list:
+* `onRoundEnded` is triggered when the current round is terminated. 
+* `onGameOver` is triggered when all rounds have been played (assuming the default usage of `QuizGame`. It is possible to create a different implementation that
+does not use a round system, in which case this event should be triggered when the game ends).
+* `onPlayerGuessed` is triggered when a player sent an input to the game that corresponds to a guess. The event will only be triggered is the player was
+eligible, meaning that they're allowed to answer the question.
+* `onNonEligiblePlayerGuessed` is triggered in the opposite case, when a player tries to send a guess even though they're not allowed to, for instance if they ran out
+of guesses.
+* `onPlayerGaveUp` is triggered when a player sent an input notifying the game that they'll no longer participate to the current round. Again, this is assuming that the default round system is used, the event may be triggered differently if another implementation of `QuizGame` is provided.
+* `onPlayerScoreUpdated` is triggered when a player's score is updated. This event should be triggered before `onRoundEnded`, since distributing points to players is considered to still be part of the round.
+* `onQuestionReleased` is triggered when a question is to be displayed to the players.
