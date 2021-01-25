@@ -33,7 +33,7 @@ class Main {
 }
 ```
 
-You'll notice that two "mock" classes have been used here. This is because, for the sake of simplicity, we want to have the simplest implementations possible to keep the code short. Here are possible implementations of those "mock" classes:
+You'll notice that two "mock" classes have been used here. This is because, for the sake of simplicity, we want to have the simplest implementations possible to keep the code short. Here are possible codes for those "mock" classes:
 
 ```java
 public class MockQuestion implements Question {
@@ -85,6 +85,21 @@ public class MockQuestion implements Question {
     }
 }
 ```
+```java
+public class MockPlayer extends Player<UUID> {
+
+    public MockPlayer() {
+        super(UUID.randomUUID(), "");
+    }
+}
+```
+The reason why players are generic is that IDs may be of a custom type. For instance, the discord implementation uses `discord4j` which works with so-called `Snoflake`s objects as ids. In our case, we'll stick to the simple `UUID`.
+
+Now about the `main` method:
+First, we initialize the set of rounds (under the form of a java Queue). In our example, there is only one round: a `RaceRound`. This is one of the many types of rounds that are directly provided by the API. You are free to create any kind of round you want. `RaceRound` is a round where there is a single question that's displayed to everyone. The first to answer correctly gets full points, all other players get 0.
+Then we initialize the collection of players. In our example, there is only one player (with a single round and a single player, it's probably not going to be the most exhilarating game ever played, but that's okay).
+
+Eventually, we are able to construct a `SimpleGame` object from those two components, with which we will be able to interact later on.
 
 ### Implementing a simple shell server
 
@@ -149,7 +164,7 @@ public class HelloServer implements GameServer<QuizGame> {
 Let's look at this code step by step. 
 
 First, you'll notice that `GameServer` is a generic class. You may specify any implementation of `QuizGame` you like to get more precise objects in the events.
-In our case we don't need anything more precise than `QuizGame` (which is the most generic possible).
+In our case, we don't need anything more precise than `QuizGame` (which is the most generic possible).
 
 The only field of this implementation is a boolean that let us see from the outside whether the game is over or not. This will be useful later. Now one thing you
 need to be very careful about: servers must **not** contain any logic that's related to the game, but exclusively behaviors corresponding to actions that must be processed when a certain event happens in the game. All the logic must be handled by the game system.
