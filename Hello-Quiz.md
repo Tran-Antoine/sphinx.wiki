@@ -12,7 +12,7 @@ In a nutshell, the API contains four main systems:
 
 ***
 
-### Implementing a simple shell server
+## Hello Quiz: Implementing a simple shell server
 
 To keep this tutorial as simple as possible, we will provided a super basic implementation of the server system that displays everything happening
 through `System.out.println()`. A single interface encapsulates all we need for this part: `GameServer`. Here is the basic implementation:
