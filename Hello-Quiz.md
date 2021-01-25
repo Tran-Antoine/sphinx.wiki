@@ -74,8 +74,8 @@ public class HelloServer implements GameServer<QuizGame> {
 
 Let's look at this code step by step. 
 
-First, you'll notice that `GameServer` is a generic class. You may specify any implementation of `QuizGame` you like, but
-in our case we don't need anything more precise than `QuizGame`.
+First, you'll notice that `GameServer` is a generic class. You may specify any implementation of `QuizGame` you like to get more precise objects in the events.
+In our case we don't need anything more precise than `QuizGame` (which is the most generic possible).
 
 The only field of this implementation is a boolean that let us see from the outside whether the game is over or not. This will be useful later. Now one thing you
 need to be very careful about: servers must **not** contain any logic that's related to the game, but exclusively behaviors corresponding to actions that must be processed when a certain event happens in the game. All the logic must be handled by the game system.
@@ -91,3 +91,5 @@ of guesses.
 * `onPlayerGaveUp` is triggered when a player sent an input notifying the game that they'll no longer participate to the current round. Again, this is assuming that the default round system is used, the event may be triggered differently if another implementation of `QuizGame` is provided.
 * `onPlayerScoreUpdated` is triggered when a player's score is updated. This event should be triggered before `onRoundEnded`, since distributing points to players is considered to still be part of the round.
 * `onQuestionReleased` is triggered when a question is to be displayed to the players.
+
+The rest of the code is relatively trivial, all instructions are for display purposes, utilizing the parameters provided as context.
