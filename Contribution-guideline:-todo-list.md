@@ -14,3 +14,9 @@ Discord implementation:
 - nice display of leaderboard at the end of the game
 - option to customize the game in the lobby (rounds and question set)
 - option to create a game with a set of questions provided (or a query like a search by tags, name, etc)
+
+***
+
+API in general:
+
+- system of statistics that can compute various pieces of information
