@@ -3,7 +3,7 @@ The Sphinx API is designed to be a flexible and user-friendly tool that may be u
 
 ***
 
-In a nutshell, the API contains four main systems:
+In a nutshell, the API can be broken down into four main components:
 
 * The Game system, encapsulating all the logic handling the process of the game
 * The Server system, playing the role of a listener that reacts to all the different game events
