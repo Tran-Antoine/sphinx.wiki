@@ -1,5 +1,5 @@
-## Quiz
-The Quiz API is designed to be a flexible and user-friendly tool that may be useful for any project that contains quizzes of any kind. This first tutorial will cover the basics of the library by presenting the smallest code required to set up a quiz game.
+## Sphinx
+The Sphinx API is designed to be a flexible and user-friendly tool that may be useful for any project that contains quizzes of any kind. This first tutorial will cover the basics of the library by presenting the smallest code required to set up a quiz game.
 
 ***
 
