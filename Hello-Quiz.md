@@ -28,7 +28,7 @@ class Main {
 
         Collection<Player<?>> players = Collections.singletonList(new MockPlayer("Me"));
 
-        QuizGame game = new SimpleGame<>(rounds, players);
+        QuizGame game = new DefaultSimpleGame<>(rounds, players);
     }
 }
 ```
