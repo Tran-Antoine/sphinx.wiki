@@ -23,7 +23,7 @@ class Main {
     public static void main(String... args) {
         Question question = new MockQuestion();
         Queue<GameRound> rounds = new LinkedList<>(Collections.singletonList(
-                new RaceRound(question)
+                new RaceRoundFactory().create(question)
         ));
 
         Collection<Player<?>> players = Collections.singletonList(new MockPlayer("Me"));
